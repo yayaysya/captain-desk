@@ -1,0 +1,9 @@
+{
+  "id": "captain-desk",
+  "name": "船长工作台",
+  "version": "1.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "一键创建工作空间，按项目管理任务与待办，归档到日报，可选 DeepSeek 周报。",
+  "author": "songshouli",
+  "isDesktopOnly": false
+}

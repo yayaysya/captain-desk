@@ -1,0 +1,30 @@
+name: Publish BRAT release
+on:
+  push:
+    branches: [main]
+    paths: [manifest.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: brat-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'yayaysya/captain-desk' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish version matching the manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er 'select(.id=="captain-desk") | .version' manifest.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -s main.js && test -s styles.css
+          sha256sum -c SHA256SUMS
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$version" main.js manifest.json styles.css SHA256SUMS --target "$GITHUB_SHA" --title "船长工作台 $version" --notes-file notes.md --latest
